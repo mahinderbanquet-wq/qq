@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183b36">
+<title>Mahinder Banquet | Billing</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--green:#183b36;--gold:#c49a4a;--bg:#f4f6f5;--line:#dce3df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial,sans-serif;color:#1d2925}
+header{background:var(--green);color:white;padding:22px 18px;text-align:center}
+header h1{margin:0 0 7px;font-size:25px;letter-spacing:.5px}header p{margin:4px 0;color:#e5ece9}
+.top-date{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.top-date input{max-width:180px;padding:8px;border:0;border-radius:6px}
+main{max-width:1050px;margin:22px auto;padding:0 14px 40px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+button{border:0;border-radius:7px;padding:11px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:#e4ebe7;color:var(--green)}.gold{background:var(--gold);color:#201a0e}.danger{background:#f8e3e0;color:#8c2e22}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #17372c0a}
+.card h2{font-size:17px;color:var(--green);margin:0 0 15px;border-bottom:2px solid #e8eee9;padding-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:block;font-size:13px;font-weight:700;color:#52615a;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd6d0;border-radius:7px;font:inherit;background:#fff;color:#18241f}
+textarea{min-height:72px;resize:vertical}.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.saved{display:grid;gap:9px}.saved-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:8px}
+.saved-item small{display:block;color:#68766f;margin-top:4px}
+.note{font-size:12px;color:#66736d;line-height:1.5}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:22px}.saved-item{align-items:flex-start;flex-direction:column}}
+@page{size:A4 portrait;margin:14mm}
+@media print{
+ body{background:white;font-size:18px;line-height:1.4;color:#111}
+ .no-print,header .top-date{display:none!important}
+ body.print-customer .banquet-only,body.print-banquet .customer-only{display:none!important}
+ header{background:white!important;color:#111!important;border-bottom:2px solid #222;padding:10px 4px}
+ header h1{font-size:27px!important;letter-spacing:.7px}
+ header p{color:#222!important;font-size:16px!important;margin:5px 0}
+ .top-print-date{display:block!important;font-size:16px;font-weight:700;margin-top:8px}
+ main{margin:0 auto;padding:0;max-width:none}
+ .card{box-shadow:none;border:0;border-bottom:1px solid #777;border-radius:0;padding:10px 0;margin:7px 0;break-inside:avoid}
+ .card h2{color:#111;border-bottom:2px solid #555;font-size:21px!important;font-weight:800;padding-bottom:6px;margin-bottom:10px}
+ .grid{display:block}
+ .field{display:flex;gap:10px;align-items:baseline;margin:0 0 9px;break-inside:avoid}
+ .field label{color:#222;font-size:17px!important;font-weight:700;min-width:205px;margin:0}
+ input,select,textarea{border:0!important;padding:2px 0!important;appearance:none;font-size:18px!important;font-weight:600;color:#111!important;background:transparent!important}
+ textarea{min-height:0;resize:none}
+ .print-value{display:block!important;white-space:pre-wrap}
+ .print-footer{display:block!important;margin-top:22px;border-top:2px solid #555;padding-top:12px;font-size:17px;font-weight:700;break-inside:avoid}
+ .print-signatures{display:block!important;margin:18px 0 0;padding:10px 0;break-inside:avoid}
+ .print-signatures p{font-size:17px;font-weight:700;margin:15px 0}
+}
+.print-value,.top-print-date,.print-summary,.print-footer{display:none}
+</style>
+</head>
+<body>
+<header>
+ <h1 id="firmTitle">MAHINDER BANQUET</h1>
+ <p id="firmAddressView">Firm address</p>
+ <p id="firmPhoneView"></p>
+ <div class="top-date">
+  <strong>Booking Date</strong>
+  <input id="bookingDate" type="date" aria-label="Booking date">
+ </div>
+ <div class="top-print-date" id="printBookingDate"></div>
+</header>
+<main>
+ <div class="toolbar no-print">
+  <button class="secondary" id="editFirmBtn">Edit firm details</button>
+  <button class="secondary" id="newBtn">New booking</button>
+  <button class="secondary" id="exportBtn">Export backup</button>
+  <label class="secondary" style="padding:11px 15px;border-radius:7px;cursor:pointer">Import backup<input id="importFile" type="file" accept="application/json" hidden></label>
+ </div>
+ <section class="card no-print" id="firmEditor" hidden>
+  <h2>Firm Details</h2>
+  <div class="grid">
+   <div class="field"><label>Firm name</label><input id="firmName" value="Mahinder Banquet"></div>
+   <div class="field"><label>Phone number</label><input id="firmPhone" placeholder="Firm phone number"></div>
+   <div class="field full"><label>Firm address</label><textarea id="firmAddress" placeholder="Enter firm address"></textarea></div>
+  </div>
+  <div class="actions"><button class="primary" id="saveFirmBtn">Save firm details</button></div>
+ </section>
+ <form id="bookingForm">
+  <section class="card">
+   <h2>Client Details</h2>
+   <div class="grid">
+    <div class="field"><label>Client name *</label><input id="clientName" required placeholder="Enter client name"></div>
+    <div class="field"><label>Phone number</label><input id="clientPhone" type="tel" placeholder="Client phone number"></div>
+    <div class="field full"><label>Address</label><textarea id="clientAddress" placeholder="Client address"></textarea></div>
+   </div>
+  </section>
+  <section class="card">
+   <h2>Event Details</h2>
+   <div class="grid">
+    <div class="field"><label>Event date</label><input id="eventDate" type="date"></div>
+    <div class="field"><label>Type of event</label><input id="eventType" placeholder="e.g. Wedding, Birthday, Reception"></div>
+    <div class="field"><label>Number of persons / PAX</label><input id="pax" type="number" min="0" placeholder="Number of guests"></div>
+    <div class="field"><label>Booking type</label><select id="bookingType"><option value="">Select booking type</option><option>Full Banquet</option><option>Half Banquet</option><option>AC</option><option>Non-AC</option><option>Other</option></select></div>
+   </div>
+  </section>
+  <section class="card">
+   <h2>Banquet & Payment Details</h2>
+   <div class="grid">
+    <div class="field"><label>Banquet charges (₹)</label><input id="banquetCharges" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="field"><label>Approx. estimate (₹)</label><input id="estimate" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="field"><label>Booking amount / Advance (₹)</label><input id="bookingAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="field"><label>Payment mode</label><select id="paymentMode"><option value="">Select payment mode</option><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></div>
+    <div class="field full"><label>Notes / Special instructions</label><textarea id="notes" placeholder="Any additional details"></textarea></div>
+   </div>
+  </section>
+  <div class="actions no-print">
+   <button class="primary" type="submit">Save booking</button>
+   <button class="gold" type="button" id="customerPrint">Print Customer Copy</button>
+   <button class="gold" type="button" id="banquetPrint">Print Banquet Copy</button>
+   <button class="secondary" type="button" id="clearBtn">Clear form</button>
+  </div>
+ </form>
+ <section class="card no-print">
+  <h2>Saved Bookings</h2><div id="savedList" class="saved"></div>
+  <p class="note">Bookings are saved on this device/browser. Use Export backup regularly to keep a copy, especially before changing or clearing browser data.</p>
+ </section>
+ <div class="print-signatures">
+  <p>Customer Name: ______________________________________________</p>
+  <p>Customer Signature: __________________________________________</p>
+ </div>
+ <div class="print-footer">
+  <p style="text-align:center">Acknowledgement</p>
+  <p style="text-align:center">Terms and conditions are mentioned on the backside.</p>
+ </div>
+</main>
+<script src="app.js"></script>
+</body></html>
